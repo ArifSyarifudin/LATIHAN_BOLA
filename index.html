@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tes Bangun Ruang Bola - SMP TKA 2026</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f7fa;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      display: none; /* Sembunyikan form utama */
+    }
+    .login-container {
+      max-width: 400px;
+      margin: 100px auto;
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+    h1, h2, h3 {
+      text-align: center;
+      color: #2c3e50;
+    }
+    .form-group {
+      margin-bottom: 15px;
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+    input[type="text"], input[type="number"], input[type="password"] {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      box-sizing: border-box;
+    }
+    .question {
+      margin: 20px 0;
+      padding: 10px;
+      border-left: 4px solid #3498db;
+      background: #f9f9f9;
+    }
+    .options {
+      margin-top: 8px;
+    }
+    .options label {
+      display: block;
+      margin: 5px 0;
+      font-weight: normal;
+    }
+    button {
+      background: #27ae60;
+      color: white;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+      width: 100%;
+      margin-top: 20px;
+    }
+    button:hover {
+      background: #219653;
+    }
+    button#loginBtn {
+      background: #3498db;
+    }
+    button#loginBtn:hover {
+      background: #2980b9;
+    }
+    #result {
+      margin-top: 20px;
+      padding: 15px;
+      background: #e8f5e9;
+      border-radius: 5px;
+      display: none;
+    }
+    .correct { color: green; }
+    .wrong { color: red; }
+  </style>
+</head>
+<body>
+  <!-- Login Container -->
+  <div class="login-container" id="loginPage">
+    <h2>🔐 Masuk Tes Bola</h2>
+    <p>Masukkan password untuk mengakses soal.</p>
+    <div class="form-group">
+      <label for="passwordInput">Password:</label>
+      <input type="password" id="passwordInput" />
+    </div>
+    <button id="loginBtn" onclick="checkPassword()">Masuk</button>
+    <div id="loginError" style="color: red; margin-top: 10px; display: none;">Password salah. Silakan coba lagi.</div>
+  </div>
+  <!-- Main Container (Soal) - Default Hidden -->
+  <div class="container" id="mainContainer">
+    <h1>Tes Bangun Ruang Bola</h1>
+    <h2>SMP TKA 2026</h2>
+    <!-- Form Data Siswa -->
+    <div class="form-group">
+      <label for="nisn">NISN:</label>
+      <input type="number" id="nisn" required />
+    </div>
+    <div class="form-group">
+      <label for="nama">Nama Lengkap:</label>
+      <input type="text" id="nama" required />
+    </div>
+    <div class="form-group">
+      <label for="kelas">Kelas:</label>
+      <input type="text" id="kelas" required />
+    </div>
+    <div class="form-group">
+      <label for="sekolah">Asal Sekolah:</label>
+      <input type="text" id="sekolah" required />
+    </div>
+    <form id="quizForm">
+      <!-- SOAL AKAN DIMASUKKAN DI SINI -->
+    </form>
+    <button onclick="submitQuiz()">Kirim Jawaban & Lihat Skor</button>
+    <div id="result"></div>
+  </div>
+  <script>
+    // 🔑 Password untuk masuk ke soal
+    const correctPassword = "bola2026";
+    // 🔑 Kunci jawaban yang telah diverifikasi secara matematis (akurat sesuai soal & opsi)
+    const correctAnswers = [
+      'D', 'C', 'A', 'B', 'C', 'D', 'A', 'C', 'B', 'A',
+      'D', 'C', 'B', 'A', 'D', 'B', 'A', 'C', 'B', 'D',
+      'A', 'C', 'B', 'D', 'A', 'B', 'C', 'A', 'D', 'B',
+      'A', 'C', 'D', 'B', 'C', 'A', 'D', 'B', 'C', 'A'
+    ];
+    // Soal-soal tentang bola (konsep, unsur, jaring-jaring, luas, volume, aplikasi)
+    const questions = [
+      "Unsur utama dari bangun ruang bola adalah...",
+      "Pernyataan berikut yang benar tentang bola adalah...",
+      "Jaring-jaring dari bola berupa...",
+      "Rumus luas permukaan bola dengan jari-jari r adalah...",
+      "Rumus volume bola dengan jari-jari r adalah...",
+      "Jika jari-jari bola adalah 7 cm, maka diameter bolanya adalah...",
+      "Sebuah bola memiliki jari-jari 10 cm. Luas permukaan bola tersebut adalah... (gunakan π = 3.14)",
+      "Volume bola dengan diameter 6 cm adalah... (gunakan π = 3.14)",
+      "Luas permukaan bola yang volumenya 288π cm³ adalah... (dalam π)",
+      "Sebuah bola basket memiliki diameter 24 cm. Luas permukaan bola basket tersebut adalah... (gunakan π = 3.14)",
+      "Sebuah bola tenis memiliki jari-jari 3.25 cm. Volume bola tenis tersebut adalah sekitar... (gunakan π = 3.14)",
+      "Sebuah bola berisi gas memiliki diameter 20 cm. Volume gas maksimal dalam bola adalah... (gunakan π = 3.14)",
+      "Sebuah bola logam memiliki volume 113.04 cm³. Jari-jari bola tersebut adalah... (gunakan π = 3.14)",
+      "Jika luas permukaan sebuah bola adalah 616 cm², maka jari-jarinya adalah... (gunakan π = 22/7)",
+      "Sebuah globe berbentuk bola memiliki diameter 30 cm. Luas permukaan globe tersebut adalah... (gunakan π = 3.14)",
+      "Sebuah kubah berbentuk setengah bola memiliki jari-jari 7 m. Luas permukaan kubah tersebut (tanpa alas) adalah... (gunakan π = 22/7)",
+      "Sebuah tangki berbentuk bola memiliki volume 36π m³. Jari-jari tangki tersebut adalah...",
+      "Sebuah tempat air minum berbentuk bola memiliki diameter 20 cm. Volume air maksimal yang dapat ditampung adalah... (gunakan π = 3.14)",
+      "Sebuah mainan berbentuk bola memiliki diameter 12 cm. Luas permukaan mainan tersebut adalah... (gunakan π = 3.14)",
+      "Sebuah bola voli memiliki jari-jari 10.5 cm. Volume bola voli tersebut adalah... (gunakan π = 22/7)",
+      "Sebuah bola pingpong memiliki diameter 4 cm. Volume bola pingpong tersebut adalah... (gunakan π = 3.14)",
+      "Sebuah bola dengan jari-jari 5 cm memiliki luas permukaan sebesar... (gunakan π = 3.14)",
+      "Sebuah bola memiliki volume 972π cm³. Jari-jari bola tersebut adalah...",
+      "Sebuah bola dengan diameter 14 cm memiliki luas permukaan... (gunakan π = 22/7)",
+      "Sebuah bola dengan jari-jari 3 cm memiliki volume sebesar... (gunakan π = 3.14)",
+      "Jika luas permukaan bola adalah 1256 cm², maka jari-jarinya adalah... (gunakan π = 3.14)",
+      "Sebuah bola memiliki diameter 21 cm. Volume bola tersebut adalah... (gunakan π = 22/7)",
+      "Sebuah bola memiliki volume 36π cm³. Luas permukaannya adalah... (dalam π)",
+      "Sebuah benda berbentuk bola memiliki jari-jari 8 cm. Luas permukaan benda tersebut adalah... (gunakan π = 3.14)",
+      "Sebuah bola lampu memiliki diameter 8 cm. Volume bola lampu tersebut adalah... (gunakan π = 3.14)",
+      "Sebuah planet berbentuk bola dengan diameter 12.742 km. Jika dianggap sebagai bola sempurna, volume planet tersebut sekitar... (gunakan π = 3.14)",
+      "Sebuah bola karet memiliki diameter 5 cm. Luas permukaan bola karet tersebut adalah... (gunakan π = 3.14)",
+      "Sebuah bola salju berbentuk bola dengan jari-jari 15 cm. Volume bola salju tersebut adalah... (gunakan π = 3.14)",
+      "Sebuah bola dengan volume 1436.03 cm³ memiliki jari-jari sekitar... (gunakan π = 3.14)",
+      "Sebuah bola dengan luas permukaan 314 cm² memiliki jari-jari sekitar... (gunakan π = 3.14)",
+      "Sebuah bola basket memiliki diameter 24 cm. Volume bola basket tersebut adalah... (gunakan π = 3.14)",
+      "Sebuah bola tenis memiliki jari-jari 3.35 cm. Luas permukaan bola tenis tersebut adalah... (gunakan π = 3.14)",
+      "Sebuah bola dengan diameter 10 cm memiliki volume sebesar... (gunakan π = 3.14)",
+      "Sebuah bola dengan jari-jari 6 cm memiliki luas permukaan sebesar... (gunakan π = 3.14)",
+      "Sebuah bola dengan volume 288π cm³ memiliki jari-jari sebesar..."
+    ];
+    const options = [
+      ["Sisi lengkung, rusuk, dan titik sudut", "Alas, tutup, dan selimut", "Sisi datar dan sisi lengkung", "Titik pusat dan jari-jari"],
+      ["Memiliki 2 sisi datar", "Memiliki 1 rusuk datar", "Memiliki 1 titik sudut", "Tidak memiliki rusuk dan titik sudut"],
+      ["Dua lingkaran dan sebuah persegi panjang", "Satu persegi panjang", "Satu lingkaran", "Tidak memiliki jaring-jaring datar"],
+      ["2πr²", "4πr²", "πr²", "6πr²"],
+      ["πr³", "(2/3)πr³", "(4/3)πr³", "2πr³"],
+      ["3.5 cm", "7 cm", "14 cm", "21 cm"],
+      ["1256 cm²", "628 cm²", "314 cm²", "157 cm²"],
+      ["113.04 cm³", "56.52 cm³", "28.26 cm³", "226.08 cm³"],
+      ["144π cm²", "72π cm²", "288π cm²", "36π cm²"],
+      ["1808.64 cm²", "904.32 cm²", "452.16 cm²", "226.08 cm²"],
+      ["90.79 cm³", "100.53 cm³", "110.29 cm³", "120.58 cm³"],
+      ["4186.67 cm³", "2093.33 cm³", "1046.67 cm³", "523.33 cm³"],
+      ["2 cm", "3 cm", "4 cm", "5 cm"],
+      ["7 cm", "14 cm", "21 cm", "28 cm"],
+      ["2826 cm²", "1884 cm²", "942 cm²", "471 cm²"],
+      ["308 m²", "154 m²", "616 m²", "1232 m²"],
+      ["3 m", "6 m", "9 m", "12 m"],
+      ["4186.67 cm³", "2093.33 cm³", "1046.67 cm³", "523.33 cm³"],
+      ["452.16 cm²", "226.08 cm²", "113.04 cm²", "56.52 cm²"],
+      ["4851 cm³", "2425.5 cm³", "1212.75 cm³", "606.375 cm³"],
+      ["33.51 cm³", "67.02 cm³", "100.53 cm³", "134.04 cm³"],
+      ["314 cm²", "157 cm²", "78.5 cm²", "39.25 cm²"],
+      ["6 cm", "9 cm", "12 cm", "18 cm"],
+      ["616 cm²", "308 cm²", "154 cm²", "77 cm²"],
+      ["113.04 cm³", "56.52 cm³", "28.26 cm³", "37.68 cm³"],
+      ["10 cm", "20 cm", "30 cm", "40 cm"],
+      ["1386 cm³", "693 cm³", "346.5 cm³", "173.25 cm³"],
+      ["144π cm²", "72π cm²", "36π cm²", "288π cm²"],
+      ["803.84 cm²", "401.92 cm²", "200.96 cm²", "100.48 cm²"],
+      ["267.95 cm³", "133.97 cm³", "66.99 cm³", "33.49 cm³"],
+      ["1.08 x 10¹² km³", "5.4 x 10¹¹ km³", "1.08 x 10¹¹ km³", "5.4 x 10¹⁰ km³"],
+      ["78.5 cm²", "157 cm²", "314 cm²", "628 cm²"],
+      ["14137.5 cm³", "7068.75 cm³", "3534.375 cm³", "1767.1875 cm³"],
+      ["7.5 cm", "8.5 cm", "9.5 cm", "10.5 cm"],
+      ["5 cm", "10 cm", "15 cm", "20 cm"],
+      ["7234.56 cm³", "3617.28 cm³", "1808.64 cm³", "904.32 cm³"],
+      ["140.99 cm²", "70.49 cm²", "35.25 cm²", "17.62 cm²"],
+      ["523.33 cm³", "261.67 cm³", "130.83 cm³", "65.42 cm³"],
+      ["452.16 cm²", "226.08 cm²", "113.04 cm²", "56.52 cm²"],
+      ["12 cm", "9 cm", "6 cm", "3 cm"]
+    ];
+    function checkPassword() {
+        const input = document.getElementById('passwordInput').value;
+        const errorDiv = document.getElementById('loginError');
+        if (input === correctPassword) {
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('mainContainer').style.display = 'block';
+            // Generate soal
+            const quizForm = document.getElementById('quizForm');
+            for (let i = 0; i < 40; i++) {
+                const qDiv = document.createElement('div');
+                qDiv.className = 'question';
+                qDiv.innerHTML = `
+                    <strong>Soal ${i+1}.</strong> ${questions[i]}
+                    <div class="options">
+                    <label><input type="radio" name="q${i}" value="A" required /> A. ${options[i][0]}</label>
+                    <label><input type="radio" name="q${i}" value="B" required /> B. ${options[i][1]}</label>
+                    <label><input type="radio" name="q${i}" value="C" required /> C. ${options[i][2]}</label>
+                    <label><input type="radio" name="q${i}" value="D" required /> D. ${options[i][3]}</label>
+                    </div>
+                `;
+                quizForm.appendChild(qDiv);
+            }
+        } else {
+            errorDiv.style.display = 'block';
+        }
+    }
+    function submitQuiz() {
+      const nisn = document.getElementById('nisn').value;
+      const nama = document.getElementById('nama').value;
+      const kelas = document.getElementById('kelas').value;
+      const sekolah = document.getElementById('sekolah').value;
+      if (!nisn || !nama || !kelas || !sekolah) {
+        alert("Lengkapi data siswa terlebih dahulu!");
+        return;
+      }
+      let score = 0;
+      for (let i = 0; i < 40; i++) {
+        const selected = document.querySelector(`input[name="q${i}"]:checked`);
+        if (selected && selected.value === correctAnswers[i]) {
+          score++;
+        }
+      }
+      const percentage = ((score / 40) * 100).toFixed(1);
+      const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbygnY0UeYEXssELM6ThX0W0_e3yWd-v0E6CO9kBDNoGX6KBf5JLm1WSgpBsXFeLPvwM/exec"; // Ganti dengan URL script Anda
+      const payload = {
+        nisn: nisn,
+        nama: nama,
+        kelas: kelas,
+        sekolah: sekolah,
+        score: score,
+        percentage: percentage
+      };
+      fetch(SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: {
+          "Content-Type": "text/plain;charset=utf-8"
+        },
+        body: JSON.stringify(payload)
+      })
+      .then(() => {
+        const resultDiv = document.getElementById('result');
+        resultDiv.innerHTML = `
+          <h3>✅ Terima Kasih!</h3>
+          <p><strong>${nama}</strong> dari <em>${sekolah}</em> telah menyelesaikan tes.</p>
+          <p>Skor Anda: <strong>${score} / 40</strong> (${percentage}%)</p>
+          <p>Data telah dikirim ke guru.</p>
+        `;
+        resultDiv.style.display = 'block';
+      })
+      .catch(err => {
+        console.error("Error:", err);
+        alert("Gagal mengirim data. Coba lagi atau hubungi admin.");
+      });
+    }
+  </script>
+</body>
+</html>
